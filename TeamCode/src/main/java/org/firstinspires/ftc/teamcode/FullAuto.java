@@ -58,7 +58,7 @@ public class FullAuto extends LinearOpMode {
 
         //Move into parking zone
         robot.runStrafeInstructions(STRAFE_POWER, STRAFE_INCHES, STRAFE_TIMEOUT_S);
-        robot.runDriveInstructions(DRIVE_POWER,90,DRIVE_TIMEOUT_S);
+        robot.runDriveInstructions(DRIVE_POWER,90,90,DRIVE_TIMEOUT_S);
         robot.runStrafeInstructions(STRAFE_POWER,STRAFE_INCHES,STRAFE_TIMEOUT_S);
     }
 
