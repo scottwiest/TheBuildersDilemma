@@ -57,8 +57,8 @@ public class Robot {
     public static double INTAKE_POWER = 1.0;
     public static double INTAKE_REVERSE_POWER = -1.0;
 
-    public static double POLLEN_LAUNCHER_POWER = 0.45;
-    public static double NECTAR_LAUNCHER_POWER = 0.45;
+    public static double POLLEN_LAUNCHER_POWER = 0.41;
+    public static double NECTAR_LAUNCHER_POWER = 0.41;
 
     public static double POLLEN_GATE_OPEN_POS = 0.0;
     public static double POLLEN_GATE_CLOSE_POS = 0.11;
@@ -71,8 +71,8 @@ public class Robot {
     // I = 0.0  (kept at 0 so spin-up doesn't overshoot and launch the 1st ball higher than the rest)
     // D = 0.0  (kept at 0 to avoid amplifying 28-tick encoder noise)
     public static double LAUNCHER_F = Short.MAX_VALUE / LAUNCHER_MAX_TICKS_PER_SEC;
-    public static double LAUNCHER_P = 6.0;
-    public static double LAUNCHER_I = 0.1;
+    public static double LAUNCHER_P = 7.0;
+    public static double LAUNCHER_I = 0.12;
     public static double LAUNCHER_D = 0.0;
 
     public static double GATE_OPEN_THRESHOLD = 0.99;

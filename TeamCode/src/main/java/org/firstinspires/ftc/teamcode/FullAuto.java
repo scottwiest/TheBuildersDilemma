@@ -10,13 +10,14 @@ public class FullAuto extends LinearOpMode {
     // Live-tunable in FTC Dashboard (launcher/intake powers & gate positions live under Robot)
     public static double DRIVE_POWER = 0.65;
     public static double STRAFE_POWER = 0.5;
-    public static double DRIVE_FORWARD_INCHES = 10.0;
-    public static double STRAFE_INCHES_1 = -25;
-    public static double STRAFE_INCHES_2 = -18;
+    public static double FORWARD_INCHES = 12.0;
+    public static double STRAFE_INCHES = -25;
+    public static double PARKING_STRAFE_INCHES = -18;
+    public static double PARKING_FORWARD_INCHES = 75;
     public static double DRIVE_TIMEOUT_S = 5.0;
     public static double SPINUP_TIMEOUT_S = 5.0;
     public static double STRAFE_TIMEOUT_S = 5.0;
-    public static long GATE_OPEN_MS = 300;
+    public static long GATE_OPEN_MS = 400;
     public static long GATE_CLOSED_MS = 600;
     public static long WAIT_FOR_INTAKE_BALLS = 3_000;
     public static long WAIT_FOR_FINAL_BALL = 1_000;
@@ -32,7 +33,7 @@ public class FullAuto extends LinearOpMode {
 
         waitForStart();
 
-        robot.runDriveInstructions(DRIVE_POWER, DRIVE_FORWARD_INCHES, DRIVE_FORWARD_INCHES, DRIVE_TIMEOUT_S);
+        robot.runDriveInstructions(DRIVE_POWER, FORWARD_INCHES, FORWARD_INCHES, DRIVE_TIMEOUT_S);
 
         // Get the launcher up to speed using shared Robot.POLLEN_LAUNCHER_POWER
         robot.startPollenLauncher(Robot.POLLEN_LAUNCHER_POWER);
@@ -58,9 +59,9 @@ public class FullAuto extends LinearOpMode {
         sleep(WAIT_FOR_FINAL_BALL);
 
         //Move into parking zone
-        robot.runStrafeInstructions(STRAFE_POWER, STRAFE_INCHES_1, STRAFE_TIMEOUT_S);
-        robot.runDriveInstructions(DRIVE_POWER,90,90,DRIVE_TIMEOUT_S);
-        robot.runStrafeInstructions(STRAFE_POWER,STRAFE_INCHES_2,STRAFE_TIMEOUT_S);
+        robot.runStrafeInstructions(STRAFE_POWER, STRAFE_INCHES, STRAFE_TIMEOUT_S);
+        robot.runDriveInstructions(DRIVE_POWER, PARKING_FORWARD_INCHES, PARKING_FORWARD_INCHES, DRIVE_TIMEOUT_S);
+        robot.runStrafeInstructions(STRAFE_POWER, PARKING_STRAFE_INCHES, STRAFE_TIMEOUT_S);
     }
 
     private void gateClosedWaitToOpen() {

@@ -29,20 +29,20 @@ public class TeleOp1DriverPov extends LinearOpMode {
             // Pollen Launcher & Gate Control:
             // Left trigger starts spin-up (opens gate at >=98%, closes at <=96%);
             // Left bumper closes gate and stops launcher.
-            if (gamepad1.leftTriggerWasPressed()) {
+            if (gamepad1.leftBumperWasPressed()) {
                 robot.startPollenLauncher(Robot.POLLEN_LAUNCHER_POWER);
             }
-            if (gamepad1.leftBumperWasPressed()) {
+            if (gamepad1.xWasPressed()) {
                 robot.stopPollenLauncher();
             }
 
             // Nectar Launcher & Gate Control:
             // Right trigger starts spin-up (opens gate at >=98%, closes at <=96%);
             // Right bumper closes gate and stops launcher.
-            if (gamepad1.rightTriggerWasPressed()) {
+            if (gamepad1.rightBumperWasPressed()) {
                 robot.startNectarLauncher(Robot.NECTAR_LAUNCHER_POWER);
             }
-            if (gamepad1.rightBumperWasPressed()) {
+            if (gamepad1.bWasPressed()) {
                 robot.stopNectarLauncher();
             }
 
