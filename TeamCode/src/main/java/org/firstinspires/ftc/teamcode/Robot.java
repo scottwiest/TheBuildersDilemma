@@ -21,7 +21,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 @Config
-@SuppressWarnings("unused")
 public class Robot {
     // Declare hardware members
     private DcMotor frontLeftWheel = null;
@@ -76,7 +75,9 @@ public class Robot {
     public static double LAUNCHER_D = 0.0;
 
     public static double GATE_OPEN_THRESHOLD = 0.99;
+    public static double GATE_OPEN_MAX_THRESHOLD = 1.01;
     public static double GATE_CLOSE_THRESHOLD = 0.975;
+    public static double GATE_CLOSE_MAX_THRESHOLD = 1.025;
     public static double GATE_MIN_CLOSE_SECONDS = 0.20;
     public static long POST_MOVE_PAUSE_MS = 100;
 
@@ -330,53 +331,21 @@ public class Robot {
         }
     }
 
-    /**
-     * Sets the pollen launcher speed as a fraction of max velocity (-1.0 to 1.0)
-     * using built-in DcMotorEx PIDF velocity control.
-     */
-    public void setPollenLauncher(double power) {
-        pollenLauncher.setVelocity(power * LAUNCHER_MAX_TICKS_PER_SEC);
-    }
-
-    /**
-     * Sets the nectar launcher speed as a fraction of max velocity (-1.0 to 1.0)
-     * using built-in DcMotorEx PIDF velocity control.
-     */
-    public void setNectarLauncher(double power) {
-        nectarLauncher.setVelocity(power * LAUNCHER_MAX_TICKS_PER_SEC);
-    }
-
-    public double getPollenLauncherVelocity() {
-        return pollenLauncher.getVelocity();
-    }
-
-    public double getPollenLauncherRPM() {
-        return (pollenLauncher.getVelocity() / LAUNCHER_TICKS_PER_REV) * 60.0;
-    }
-
-    public double getNectarLauncherVelocity() {
-        return nectarLauncher.getVelocity();
-    }
-
-    public double getNectarLauncherRPM() {
-        return (nectarLauncher.getVelocity() / LAUNCHER_TICKS_PER_REV) * 60.0;
-    }
-
-    private void logSingleLauncher(String name, DcMotorEx motor, LauncherController controller) {
-        double currentRpm = (motor.getVelocity() / LAUNCHER_TICKS_PER_REV) * 60.0;
-        double targetRpm = controller.getTargetPower() * LAUNCHER_MAX_RPM;
-        opMode.telemetry.addData(name + " RPM", Math.round(currentRpm));
-        opMode.telemetry.addData(name + " Target RPM", Math.round(targetRpm));
-        opMode.telemetry.addData(name + " Delta", Math.round(currentRpm - targetRpm));
-        opMode.telemetry.addData(name + " Gate", "%s",
-                controller.isGateOpen() ? "OPEN" : "CLOSED");
-    }
-
-    public void logLauncherVelocity() {
-        logSingleLauncher("Pollen", pollenLauncher, pollenController);
-        logSingleLauncher("Nectar", nectarLauncher, nectarController);
-        opMode.telemetry.update();
-    }
+//    private void logSingleLauncher(String name, DcMotorEx motor, LauncherController controller) {
+//        double currentRpm = (motor.getVelocity() / LAUNCHER_TICKS_PER_REV) * 60.0;
+//        double targetRpm = controller.getTargetPower() * LAUNCHER_MAX_RPM;
+//        opMode.telemetry.addData(name + " RPM", Math.round(currentRpm));
+//        opMode.telemetry.addData(name + " Target RPM", Math.round(targetRpm));
+//        opMode.telemetry.addData(name + " Delta", Math.round(currentRpm - targetRpm));
+//        opMode.telemetry.addData(name + " Gate", "%s",
+//                controller.isGateOpen() ? "OPEN" : "CLOSED");
+//    }
+//
+//    public void logLauncherVelocity() {
+//        logSingleLauncher("Pollen", pollenLauncher, pollenController);
+//        logSingleLauncher("Nectar", nectarLauncher, nectarController);
+//        opMode.telemetry.update();
+//    }
 
     public void setTransferIntake(double power) {
         transferIntake.setPower(power);
@@ -396,10 +365,6 @@ public class Robot {
 
     public void nectarGateClose() {
         nectarGate.setPosition(NECTAR_GATE_CLOSE_POS);
-    }
-
-    public boolean isPollenGateOpen() {
-        return pollenController.isGateOpen();
     }
 
     /**
@@ -445,23 +410,32 @@ public class Robot {
             motor.setVelocity(0);
         }
 
-        void update() {
-            if (targetPower == 0.0) {
-                return;
-            }
+        void update(boolean allowGateOpen) {
             if (holdingGateClosed && closeHoldTimer.seconds() >= GATE_MIN_CLOSE_SECONDS) {
                 holdingGateClosed = false;
+            }
+            if (targetPower == 0.0 || !allowGateOpen) {
+                gateOpen = false;
+                closeGate.run();
+                return;
             }
 
             double targetVel = Math.abs(targetPower * LAUNCHER_MAX_TICKS_PER_SEC);
             double currentVel = Math.abs(motor.getVelocity());
 
-            if (!gateOpen && !holdingGateClosed && currentVel >= targetVel * GATE_OPEN_THRESHOLD) {
+            boolean withinOpenRange = currentVel >= targetVel * GATE_OPEN_THRESHOLD
+                    && currentVel <= targetVel * GATE_OPEN_MAX_THRESHOLD;
+            boolean belowCloseThreshold = currentVel <= targetVel * GATE_CLOSE_THRESHOLD;
+            boolean aboveCloseThreshold = currentVel >= targetVel * GATE_CLOSE_MAX_THRESHOLD;
+
+            if (!gateOpen && !holdingGateClosed && withinOpenRange) {
                 gateOpen = true;
-            } else if (gateOpen && currentVel <= targetVel * GATE_CLOSE_THRESHOLD) {
+            } else if (gateOpen && (belowCloseThreshold || aboveCloseThreshold)) {
                 gateOpen = false;
-                holdingGateClosed = true;
-                closeHoldTimer.reset();
+                if (belowCloseThreshold) {
+                    holdingGateClosed = true;
+                    closeHoldTimer.reset();
+                }
             }
 
             // Apply current open/close servo position (picks up live FTC Dashboard edits immediately)
@@ -488,20 +462,12 @@ public class Robot {
         }
     }
 
-    public void startPollenLauncher() {
-        pollenController.start(POLLEN_LAUNCHER_POWER);
-    }
-
     public void startPollenLauncher(double power) {
         pollenController.start(power);
     }
 
     public void stopPollenLauncher() {
         pollenController.stop();
-    }
-
-    public void startNectarLauncher() {
-        nectarController.start(NECTAR_LAUNCHER_POWER);
     }
 
     public void startNectarLauncher(double power) {
@@ -513,57 +479,34 @@ public class Robot {
     }
 
     /**
-     * Call every loop in TeleOp (or Auto) to automatically sync live Dashboard power/PIDF changes,
-     * open launcher gates at >= GATE_OPEN_THRESHOLD, and close them at <= GATE_CLOSE_THRESHOLD.
+     * TeleOp helper: only opens a launcher's gate while its trigger is held AND its velocity is
+     * within [GATE_OPEN_THRESHOLD, GATE_OPEN_MAX_THRESHOLD], closing immediately if the trigger is
+     * released or velocity leaves [GATE_CLOSE_THRESHOLD, GATE_CLOSE_MAX_THRESHOLD].
      */
-    public void updateLaunchers() {
+    public void updateLaunchers(boolean requestPollenGate, boolean requestNectarGate) {
         syncPIDFIfChanged();
         pollenController.syncRunningPower(POLLEN_LAUNCHER_POWER);
         nectarController.syncRunningPower(NECTAR_LAUNCHER_POWER);
-        pollenController.update();
-        nectarController.update();
+        pollenController.update(requestPollenGate);
+        nectarController.update(requestNectarGate);
     }
 
     /**
-     * Helper for Autonomous: waits until the given launcher reaches >= 98% speed and opens its gate
-     * (or until timeoutSeconds elapses).
+     * Helper for Autonomous: waits until the given launcher settles within the target speed range
+     * and opens its gate (or until timeoutSeconds elapses).
      */
     private void waitForGateOpen(LauncherController controller, double timeoutSeconds) {
         ElapsedTime timer = new ElapsedTime();
         while (opMode.opModeIsActive()
                 && timer.seconds() < timeoutSeconds
                 && !controller.isGateOpen()) {
-            controller.update();
-            logLauncherVelocity();
+            controller.update(true);
             opMode.sleep(LOOP_POLL_MS);
         }
     }
 
     public void waitForPollenGateOpen(double timeoutSeconds) {
         waitForGateOpen(pollenController, timeoutSeconds);
-    }
-
-    public void waitForNectarGateOpen(double timeoutSeconds) {
-        waitForGateOpen(nectarController, timeoutSeconds);
-    }
-
-    /**
-     * Helper for Autonomous: maintains velocity-gated launching for the given duration in seconds.
-     */
-    public void runLaunchersForSeconds(double durationSeconds) {
-        ElapsedTime timer = new ElapsedTime();
-        while (opMode.opModeIsActive() && timer.seconds() < durationSeconds) {
-            updateLaunchers();
-            opMode.sleep(LOOP_POLL_MS);
-        }
-    }
-
-    public void setRelativeDrive(
-            double forward,
-            double right,
-            double rotate
-    ) {
-        setRelativeDrive(opMode.gamepad1, forward, right, rotate);
     }
 
     private void resetHeading(double headingDegrees) {
@@ -578,8 +521,8 @@ public class Robot {
             double rotate
     ) {
         // Tell the robot which direction its front is currently facing relative to the driver:
-        // D-Pad Up (or X) = Away (0°), Right = Right (-90°), Down = Towards (180°), Left = Left (+90°)
-        if (driverGamepad.dpad_up || driverGamepad.x) {
+        // D-Pad Up = Away (0°), Right = Right (-90°), Down = Towards (180°), Left = Left (+90°)
+        if (driverGamepad.dpad_up) {
             resetHeading(0.0);
         } else if (driverGamepad.dpad_right) {
             resetHeading(-90.0);
@@ -589,12 +532,7 @@ public class Robot {
             resetHeading(90.0);
         }
 
-        // Hold B on the driving gamepad to temporarily drive in robot POV
-        if (driverGamepad.b) {
-            setDrivePower(forward, right, rotate);
-        } else {
-            driveFieldRelative(forward, right, rotate);
-        }
+        driveFieldRelative(forward, right, rotate);
     }
 
     private void driveFieldRelative(double forward, double right, double rotate) {
