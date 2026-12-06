@@ -159,7 +159,7 @@ public class Robot {
         imu.initialize(new IMU.Parameters(orientationOnRobot));
     }
 
-    public void configureLaunchersPIDF() {
+    private void configureLaunchersPIDF() {
         pollenLauncher.setMode(RunMode.STOP_AND_RESET_ENCODER);
         nectarLauncher.setMode(RunMode.STOP_AND_RESET_ENCODER);
 
@@ -186,20 +186,6 @@ public class Robot {
                 || LAUNCHER_F != appliedF) {
             applyCurrentPIDF();
         }
-    }
-
-    public void setRunUsingEncoder() {
-        frontLeftWheel.setMode(RunMode.STOP_AND_RESET_ENCODER);
-        frontRightWheel.setMode(RunMode.STOP_AND_RESET_ENCODER);
-        backLeftWheel.setMode(RunMode.STOP_AND_RESET_ENCODER);
-        backRightWheel.setMode(RunMode.STOP_AND_RESET_ENCODER);
-
-        frontLeftWheel.setMode(RunMode.RUN_USING_ENCODER);
-        frontRightWheel.setMode(RunMode.RUN_USING_ENCODER);
-        backLeftWheel.setMode(RunMode.RUN_USING_ENCODER);
-        backRightWheel.setMode(RunMode.RUN_USING_ENCODER);
-
-        configureLaunchersPIDF();
     }
 
     // Helper methods keep OpModes clean

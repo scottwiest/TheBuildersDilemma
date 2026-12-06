@@ -27,7 +27,6 @@ public abstract class BaseTeleOp extends LinearOpMode {
     @Override
     public void runOpMode() {
         robot.init(hardwareMap);
-        robot.setRunUsingEncoder();
 
         waitForStart();
 

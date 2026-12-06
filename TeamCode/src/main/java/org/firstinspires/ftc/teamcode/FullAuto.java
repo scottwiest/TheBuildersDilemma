@@ -29,8 +29,6 @@ public class FullAuto extends LinearOpMode {
 
         robot.init(hardwareMap);
 
-        robot.setRunUsingEncoder();
-
         waitForStart();
 
         robot.runDriveInstructions(DRIVE_POWER, FORWARD_INCHES, FORWARD_INCHES, DRIVE_TIMEOUT_S);

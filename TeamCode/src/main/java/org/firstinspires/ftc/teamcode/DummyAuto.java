@@ -21,8 +21,6 @@ public class DummyAuto extends LinearOpMode {
 
         robot.init(hardwareMap);
 
-        robot.setRunUsingEncoder();
-
         waitForStart();
 
         robot.runDriveInstructions(DRIVE_POWER, DRIVE_FORWARD_INCHES, DRIVE_FORWARD_INCHES, DRIVE_TIMEOUT_S);
