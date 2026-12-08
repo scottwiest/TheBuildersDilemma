@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 @Config
-@Autonomous(name = "FullAuto")
+@Autonomous(name = "UpAuto")
 public class UpAuto extends LinearOpMode {
     // Live-tunable in FTC Dashboard (launcher/intake powers & gate positions live under Robot)
     public static double DRIVE_POWER = 0.65;
