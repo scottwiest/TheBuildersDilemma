@@ -10,22 +10,16 @@ public abstract class BaseTeleOp extends LinearOpMode {
         TWO_DRIVERS
     }
 
-    public enum DriveMode {
-        FIELD_RELATIVE,
-        ROBOT_POV
-    }
-
     private final DriverCount driverCount;
-    private final DriveMode driveMode;
     private final Robot robot = new Robot(this);
 
-    protected BaseTeleOp(DriverCount driverCount, DriveMode driveMode) {
+    protected BaseTeleOp(DriverCount driverCount) {
         this.driverCount = driverCount;
-        this.driveMode = driveMode;
     }
 
     @Override
     public void runOpMode() {
+        double offset = 0;
         robot.init(hardwareMap);
 
         waitForStart();
@@ -38,10 +32,15 @@ public abstract class BaseTeleOp extends LinearOpMode {
             double right = driverGamepad.left_stick_x;
             double rotate = driverGamepad.right_stick_x;
 
-            if (driveMode == DriveMode.FIELD_RELATIVE) {
-                robot.setRelativeDrive(driverGamepad, forward, right, rotate);
-            } else {
-                robot.setDrivePower(forward, right, rotate);
+            robot.setRelativeDrive(driverGamepad, forward, right, rotate);
+
+            if (driverCount == DriverCount.TWO_DRIVERS) {
+                if (gamepad1.dpadUpWasPressed()) {
+                    offset += 0.01;
+                }
+                if (gamepad1.dpadDownWasPressed()) {
+                    offset -= 0.01;
+                }
             }
 
             // Pollen Launcher & Gate Control:
@@ -64,7 +63,13 @@ public abstract class BaseTeleOp extends LinearOpMode {
                 robot.stopNectarLauncher();
             }
 
-            robot.updateLaunchers(gamepad1.left_trigger_pressed, gamepad1.right_trigger_pressed);
+            robot.updateLaunchers(
+                    gamepad1.left_trigger_pressed,
+                    gamepad1.right_trigger_pressed,
+                    offset
+            );
+
+            robot.logLauncherVelocity();
 
             // Transfer Intake Control: Y = forward, A = reverse
             if (gamepad1.yWasPressed()) {

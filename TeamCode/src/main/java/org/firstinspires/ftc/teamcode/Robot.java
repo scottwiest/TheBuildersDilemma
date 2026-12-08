@@ -56,7 +56,7 @@ public class Robot {
     public static double INTAKE_POWER = 1.0;
     public static double INTAKE_REVERSE_POWER = -1.0;
 
-    public static double POLLEN_LAUNCHER_POWER = 0.41;
+    public static double POLLEN_LAUNCHER_POWER = 0.45;
     public static double NECTAR_LAUNCHER_POWER = 0.41;
 
     public static double POLLEN_GATE_OPEN_POS = 0.0;
@@ -74,10 +74,10 @@ public class Robot {
     public static double LAUNCHER_I = 0.12;
     public static double LAUNCHER_D = 0.0;
 
-    public static double GATE_OPEN_THRESHOLD = 0.99;
-    public static double GATE_OPEN_MAX_THRESHOLD = 1.01;
-    public static double GATE_CLOSE_THRESHOLD = 0.975;
-    public static double GATE_CLOSE_MAX_THRESHOLD = 1.025;
+    public static double GATE_OPEN_THRESHOLD = 0.97;
+    public static double GATE_OPEN_MAX_THRESHOLD = 1.03;
+    public static double GATE_CLOSE_THRESHOLD = 0.90;
+    public static double GATE_CLOSE_MAX_THRESHOLD = 1.10;
     public static double GATE_MIN_CLOSE_SECONDS = 0.20;
     public static long POST_MOVE_PAUSE_MS = 100;
 
@@ -317,21 +317,21 @@ public class Robot {
         }
     }
 
-//    private void logSingleLauncher(String name, DcMotorEx motor, LauncherController controller) {
-//        double currentRpm = (motor.getVelocity() / LAUNCHER_TICKS_PER_REV) * 60.0;
-//        double targetRpm = controller.getTargetPower() * LAUNCHER_MAX_RPM;
-//        opMode.telemetry.addData(name + " RPM", Math.round(currentRpm));
-//        opMode.telemetry.addData(name + " Target RPM", Math.round(targetRpm));
-//        opMode.telemetry.addData(name + " Delta", Math.round(currentRpm - targetRpm));
-//        opMode.telemetry.addData(name + " Gate", "%s",
-//                controller.isGateOpen() ? "OPEN" : "CLOSED");
-//    }
-//
-//    public void logLauncherVelocity() {
-//        logSingleLauncher("Pollen", pollenLauncher, pollenController);
-//        logSingleLauncher("Nectar", nectarLauncher, nectarController);
-//        opMode.telemetry.update();
-//    }
+    private void logSingleLauncher(String name, DcMotorEx motor, LauncherController controller) {
+        double currentRpm = (motor.getVelocity() / LAUNCHER_TICKS_PER_REV) * 60.0;
+        double targetRpm = controller.getTargetPower() * LAUNCHER_MAX_RPM;
+        opMode.telemetry.addData(name + " RPM", Math.round(currentRpm));
+        opMode.telemetry.addData(name + " Target RPM", Math.round(targetRpm));
+        opMode.telemetry.addData(name + " Delta", Math.round(currentRpm - targetRpm));
+        opMode.telemetry.addData(name + " Gate", "%s",
+                controller.isGateOpen() ? "OPEN" : "CLOSED");
+    }
+
+    public void logLauncherVelocity() {
+        logSingleLauncher("Pollen", pollenLauncher, pollenController);
+        logSingleLauncher("Nectar", nectarLauncher, nectarController);
+        opMode.telemetry.update();
+    }
 
     public void setTransferIntake(double power) {
         transferIntake.setPower(power);
@@ -469,10 +469,10 @@ public class Robot {
      * within [GATE_OPEN_THRESHOLD, GATE_OPEN_MAX_THRESHOLD], closing immediately if the trigger is
      * released or velocity leaves [GATE_CLOSE_THRESHOLD, GATE_CLOSE_MAX_THRESHOLD].
      */
-    public void updateLaunchers(boolean requestPollenGate, boolean requestNectarGate) {
+    public void updateLaunchers(boolean requestPollenGate, boolean requestNectarGate, double offset) {
         syncPIDFIfChanged();
-        pollenController.syncRunningPower(POLLEN_LAUNCHER_POWER);
-        nectarController.syncRunningPower(NECTAR_LAUNCHER_POWER);
+        pollenController.syncRunningPower(POLLEN_LAUNCHER_POWER + offset);
+        nectarController.syncRunningPower(NECTAR_LAUNCHER_POWER + offset);
         pollenController.update(requestPollenGate);
         nectarController.update(requestNectarGate);
     }
