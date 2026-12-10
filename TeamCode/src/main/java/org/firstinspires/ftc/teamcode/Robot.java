@@ -56,7 +56,7 @@ public class Robot {
     public static double INTAKE_POWER = 1.0;
     public static double INTAKE_REVERSE_POWER = -1.0;
 
-    public static double POLLEN_LAUNCHER_POWER = 0.45;
+    public static double POLLEN_LAUNCHER_POWER = 0.44;
     public static double NECTAR_LAUNCHER_POWER = 0.41;
 
     public static double POLLEN_GATE_OPEN_POS = 0.0;
@@ -70,7 +70,7 @@ public class Robot {
     // I = 0.0  (kept at 0 so spin-up doesn't overshoot and launch the 1st ball higher than the rest)
     // D = 0.0  (kept at 0 to avoid amplifying 28-tick encoder noise)
     public static double LAUNCHER_F = Short.MAX_VALUE / LAUNCHER_MAX_TICKS_PER_SEC;
-    public static double LAUNCHER_P = 7.0;
+    public static double LAUNCHER_P = 6.0;
     public static double LAUNCHER_I = 0.12;
     public static double LAUNCHER_D = 0.0;
 
@@ -82,8 +82,8 @@ public class Robot {
     public static long POST_MOVE_PAUSE_MS = 100;
 
     public static long GATE_OPEN_MS = 400;
-    public static long GATE_CLOSED_MS = 600;
-    public static long WAIT_FOR_INTAKE_BALLS = 3000;
+    public static long GATE_CLOSED_MS = 800;
+    public static long WAIT_FOR_INTAKE_BALLS = 2000;
     public static long WAIT_FOR_FINAL_BALL = 1000;
     public static double SPINUP_TIMEOUT_S = 5.0;
 
@@ -333,9 +333,10 @@ public class Robot {
                 controller.isGateOpen() ? "OPEN" : "CLOSED");
     }
 
-    public void logLauncherVelocity() {
-        logSingleLauncher("Pollen", pollenLauncher, pollenController);
-        logSingleLauncher("Nectar", nectarLauncher, nectarController);
+    public void logLauncherVelocity(double offset) {
+//        logSingleLauncher("Pollen", pollenLauncher, pollenController, offset);
+//        logSingleLauncher("Nectar", nectarLauncher, nectarController, offset);
+        opMode.telemetry.addData("Power Offset", Math.round(offset));
         opMode.telemetry.update();
     }
 

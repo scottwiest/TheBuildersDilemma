@@ -10,10 +10,10 @@ public class UpLaunchingAuto extends LinearOpMode {
     // Live-tunable in FTC Dashboard (launcher/intake powers & gate positions live under Robot)
     public static double DRIVE_POWER = 0.65;
     public static double STRAFE_POWER = 0.5;
-    public static double FORWARD_INCHES = 12.0;
+    public static double FORWARD_INCHES = 10.0;
     public static double STRAFE_INCHES = -25;
-    public static double PARKING_STRAFE_INCHES = -18;
-    public static double PARKING_FORWARD_INCHES = 75;
+    public static double PARKING_STRAFE_INCHES = -17;
+    public static double PARKING_FORWARD_INCHES = 70;
     public static double DRIVE_TIMEOUT_S = 5.0;
     public static double STRAFE_TIMEOUT_S = 5.0;
 

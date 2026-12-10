@@ -69,7 +69,7 @@ public abstract class BaseTeleOp extends LinearOpMode {
                     offset
             );
 
-            robot.logLauncherVelocity();
+            robot.logLauncherVelocity(offset);
 
             // Transfer Intake Control: Y = forward, A = reverse
             if (gamepad1.yWasPressed()) {
