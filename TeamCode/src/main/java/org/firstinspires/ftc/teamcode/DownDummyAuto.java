@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 @Config
-@Autonomous(name = "DownAuto")
-public class DownAuto extends LinearOpMode {
+@Autonomous(name = "DownDummyAuto")
+public class DownDummyAuto extends LinearOpMode {
     public static double DRIVE_POWER = 0.65;
     public static double STRAFE_POWER = 0.5;
     public static double DRIVE_FORWARD_INCHES = 10.0;

@@ -81,6 +81,12 @@ public class Robot {
     public static double GATE_MIN_CLOSE_SECONDS = 0.20;
     public static long POST_MOVE_PAUSE_MS = 100;
 
+    public static long GATE_OPEN_MS = 400;
+    public static long GATE_CLOSED_MS = 600;
+    public static long WAIT_FOR_INTAKE_BALLS = 3000;
+    public static long WAIT_FOR_FINAL_BALL = 1000;
+    public static double SPINUP_TIMEOUT_S = 5.0;
+
     // Track last applied PIDF values so live FTC Dashboard edits push to the REV Hub automatically
     private double appliedP = Double.NaN;
     private double appliedI = Double.NaN;
@@ -493,6 +499,37 @@ public class Robot {
 
     public void waitForPollenGateOpen(double timeoutSeconds) {
         waitForGateOpen(pollenController, timeoutSeconds);
+    }
+    public void autoPollenLaunching() {
+        // Get the launcher up to speed using shared Robot.POLLEN_LAUNCHER_POWER
+        startPollenLauncher(Robot.POLLEN_LAUNCHER_POWER);
+        // Wait for the launcher to get up to speed and then open gate
+        waitForPollenGateOpen(SPINUP_TIMEOUT_S);
+        // allow one ball to go through
+        opMode.sleep(GATE_OPEN_MS);
+        // Second ball
+        gateClosedWaitToOpen();
+
+        setTransferIntake(Robot.INTAKE_POWER);
+        pollenGateClose();
+        // wait for intake balls
+        opMode.sleep(WAIT_FOR_INTAKE_BALLS);
+        // Third ball
+        gateClosedWaitToOpen();
+        // Fourth ball
+        gateClosedWaitToOpen();
+
+        setTransferIntake(0);
+        stopPollenLauncher();
+
+        opMode.sleep(WAIT_FOR_FINAL_BALL);
+    }
+
+    private void gateClosedWaitToOpen() {
+        pollenGateClose();
+        opMode.sleep(GATE_CLOSED_MS);
+        pollenGateOpen();
+        opMode.sleep(GATE_OPEN_MS);
     }
 
     private void resetHeading(double headingDegrees) {
