@@ -47,7 +47,7 @@ public abstract class BaseTeleOp extends LinearOpMode {
             // Left bumper starts launcher; X stops launcher;
             // Left trigger opens gate while held (only when velocity is within target range).
             if (gamepad1.leftBumperWasPressed()) {
-                robot.startPollenLauncher(Robot.POLLEN_LAUNCHER_POWER);
+                robot.startPollenLauncher(Robot.POLLEN_LAUNCHER_POWER + offset);
             }
             if (gamepad1.xWasPressed()) {
                 robot.stopPollenLauncher();
@@ -57,7 +57,7 @@ public abstract class BaseTeleOp extends LinearOpMode {
             // Right bumper starts launcher; B stops launcher;
             // Right trigger opens gate while held (only when velocity is within target range).
             if (gamepad1.rightBumperWasPressed()) {
-                robot.startNectarLauncher(Robot.NECTAR_LAUNCHER_POWER);
+                robot.startNectarLauncher(Robot.NECTAR_LAUNCHER_POWER + offset);
             }
             if (gamepad1.bWasPressed()) {
                 robot.stopNectarLauncher();
