@@ -16,6 +16,7 @@ public class UpLaunchingAuto extends LinearOpMode {
     public static double PARKING_FORWARD_INCHES = 70;
     public static double DRIVE_TIMEOUT_S = 5.0;
     public static double STRAFE_TIMEOUT_S = 5.0;
+    public static double ADJUST_LAUNCHER_INCHES = 3.0;
 
     private final Robot robot = new Robot(this);
 
@@ -27,8 +28,11 @@ public class UpLaunchingAuto extends LinearOpMode {
         waitForStart();
 
         robot.runDriveInstructions(DRIVE_POWER, FORWARD_INCHES, FORWARD_INCHES, DRIVE_TIMEOUT_S);
+        robot.runDriveInstructions(DRIVE_POWER, ADJUST_LAUNCHER_INCHES, -ADJUST_LAUNCHER_INCHES, DRIVE_TIMEOUT_S);
 
         robot.autoPollenLaunching();
+
+        robot.runDriveInstructions(DRIVE_POWER, -ADJUST_LAUNCHER_INCHES, ADJUST_LAUNCHER_INCHES, DRIVE_TIMEOUT_S);
 
         //Move into parking zone
         robot.runStrafeInstructions(STRAFE_POWER, STRAFE_INCHES, STRAFE_TIMEOUT_S);

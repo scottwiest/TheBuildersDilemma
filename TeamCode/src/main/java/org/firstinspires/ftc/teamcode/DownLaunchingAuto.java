@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Config
 @Autonomous(name = "DownLaunchingAuto")
 public class DownLaunchingAuto extends DownBaseAuto {
     public DownLaunchingAuto() {
