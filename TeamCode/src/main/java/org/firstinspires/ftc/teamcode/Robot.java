@@ -50,7 +50,7 @@ public class Robot {
     public static final double LAUNCHER_MAX_TICKS_PER_SEC = (LAUNCHER_MAX_RPM / 60.0) * LAUNCHER_TICKS_PER_REV;
 
     // --- Live-tunable FTC Dashboard (@Config) variables (must be public static & non-final) ---
-    public static double DRIVE_SCALING = 0.85;
+    public static double DRIVE_SCALING = 0.95;
     public static double STRAFE_MULTIPLIER = 1.2;
 
     public static double INTAKE_POWER = 1.0;
